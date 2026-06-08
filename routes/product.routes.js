@@ -8,24 +8,27 @@ import { upload } from "../middlewares/MulterMiddleware.js";
 
 //! "" all public ""
 // show all products
-productRouter.get("/",productController.getAllProducts);
+productRouter.get("/",productController.getAllProducts);   //** done */
 // get specific product , with product id
-productRouter.get("/:id",productController.getProduct);
+productRouter.get("/:id",productController.getProduct);    //** done */
 
 
 
 //! "" SELLER ""
 
 // add product
-productRouter.post("/", authMiddleware,upload.fields([
+productRouter.post("/", authMiddleware,upload.fields([     //** done */
     {name :'images' ,maxCount:5}
 ]), productController.createProduct);
 
 
-// // get my all products
-// productRouter.get("/seller/my-products", authMiddleware, productController.getMyProducts);
-// // update the product
-// productRouter.patch("/:id", authMiddleware, productController.updateProduct);
+// get my all products
+productRouter.get("/seller/my-products", authMiddleware, productController.getMyProducts);  //** done */
+
+
+// update the product
+productRouter.patch("/:id", authMiddleware, productController.updateProduct);
+
 // // delet the product
 // productRouter.delete("/:id", authMiddleware, productController.deleteProduct);
 

@@ -7,7 +7,6 @@ import fs from "node:fs"
 export const productController = {
 
   getAllProducts : async ( req , res,next)=>{
-    
     try{
       let allprods = await Product.find();
       if(allprods.length != 0){
@@ -26,46 +25,81 @@ export const productController = {
 
   getProduct : async (req,res,next)=>{
     
+    try{
+      const id = req.params.id;
+      const product = await Product.findOne({ _id : id});
+      console.log("xxxx",product)
+      res.json({"product":product})
+    }
+    catch(e){
+      return next(new HttpError(e.message,400))
+    }
+
   },
 
   createProduct : async (req,res,next)=>{
     try
     {
-
         let imgArr = req.files.images;
-
         let {title , description , price }= req.body;
         let sellerId = req.sellerId;
-
         let uploadResult = null;
+        let uploadArr = [];
         //! upload file to cloudinary
         for(let i=0 ; i<imgArr.length ; i++ ){
-          console.log("adding ",i+1)
           const filePath = imgArr[i].path;
-
             uploadResult = await cloudinary.uploader
               .upload(filePath, {   
                     filename_override : filePath,
                     folder : title
                   }
               )
-            
-            console.log("uploadd ress", uploadResult.secure_url)
-            
-            console.log("dlttt",i+1)
+            uploadArr.push(uploadResult.secure_url);
+            // console.log("uploadd ress", uploadResult.secure_url)
+            // console.log("dlttt",i+1)
             fs.promises.unlink(filePath);
         }
 
-        
-        res.json({
-                
+        const product = Product.create({
+          title,
+          description,
+          price,
+          images :uploadArr,
+          sellerId : req.userId
         })
-
+        res.json({
+              "message":"product created"  
+        })
       }
       catch(e){
         console.log("errrrr",e)
         return next(new HttpError("cloudinary fails",500))
       }
     
+  },
+
+
+  getMyProducts : async (req,res,next)=>{
+
+    try{
+      const sellerId = req.userId;
+      const myProducts = await Product.find({sellerId : sellerId});
+      res.status(200).json({allMyProducts:myProducts})
+    }
+    catch(e){
+
+      return next(new HttpError(e.message,400))
+    }
+
+  },
+
+  updateProduct : async (req,res,next)=>{
+    
+    let productId = req.params.id;
+    const {title , description ,price} = req.body;
+    
+
   }
+
+
 }

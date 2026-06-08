@@ -1,12 +1,15 @@
 import express from "express";
 import {productRouter} from "./routes/product.routes.js"
 import dbConnect from "./config/db.js"
+import { authRouter } from "./routes/auth.route.js";
 dbConnect();
 const app = express();
 
 app.use(express.json());
 
-app.use("/products", productRouter)
+app.use("/products", productRouter);
+
+app.use('/auth', authRouter)
 
 app.use((err,req,res,next)=>{
 
