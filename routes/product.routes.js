@@ -21,6 +21,7 @@ productRouter.post("/", authMiddleware,upload.fields([
     {name :'images' ,maxCount:5}
 ]), productController.createProduct);
 
+
 // // get my all products
 // productRouter.get("/seller/my-products", authMiddleware, productController.getMyProducts);
 // // update the product
