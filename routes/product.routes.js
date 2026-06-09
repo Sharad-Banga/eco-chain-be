@@ -27,12 +27,12 @@ productRouter.get("/seller/my-products", authMiddleware, productController.getMy
 
 
 // update the product
-productRouter.patch("/:id", authMiddleware,upload.fields([     
+productRouter.patch("/:id", authMiddleware,upload.fields([        //** done */
     {name :'images' ,maxCount:5}
 ]), productController.updateProduct);
 
-// // delete the product
-// productRouter.delete("/:id", authMiddleware, productController.deleteProduct);
+// delete the product
+productRouter.delete("/:id", authMiddleware, productController.deleteProduct);
 
 
 

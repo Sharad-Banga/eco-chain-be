@@ -28,7 +28,6 @@ export const productController = {
     try{
       const id = req.params.id;
       const product = await Product.findOne({ _id : id});
-      console.log("xxxx",product)
       res.json({"product":product})
     }
     catch(e){
@@ -42,7 +41,7 @@ export const productController = {
     {
         let imgArr = req.files.images;
         let {title , description , price }= req.body;
-        let sellerId = req.sellerId;
+        let  sellerId = req.userId;
         let uploadResult = null;
         let uploadArr = [];
         //! upload file to cloudinary
@@ -54,13 +53,17 @@ export const productController = {
                     folder : title
                   }
               )
-            uploadArr.push(uploadResult.secure_url);
+            uploadArr.push({url:uploadResult.secure_url, public_id:uploadResult.public_id});
+
             // console.log("uploadd ress", uploadResult.secure_url)
             // console.log("dlttt",i+1)
-            fs.promises.unlink(filePath);
+
+            await fs.promises.unlink(filePath);
         }
 
-        const product = Product.create({
+        console.log("azazzaz", uploadArr)
+
+        const product = await Product.create({
           title,
           description,
           price,
@@ -100,6 +103,8 @@ export const productController = {
         let productId = req.params.id;
         console.log("ssss",req.body)
         let {title , description ,price , deleteArr} = req.body;
+
+        
         //! send cloud link of images in delteArr to delete
         if (deleteArr) {
             deleteArr =
@@ -108,36 +113,37 @@ export const productController = {
                 : deleteArr;
           }
 
-        let product = await Product.findById(productId);
+        let product = await Product.findOne({_id:productId,sellerId:req.userId});
+
 
         if (!product) {
           return next(new HttpError("Product not found", 404));
         }
+
+        if (title) product.title = title;
+        if (description) product.description = description;
+        if (price) product.price = price;
         
-        if(deleteArr.length>0){
+        if(deleteArr?.length>0){
 
           for(let i=0;i<deleteArr.length ;i++){
             let imageToDelete = deleteArr[i];
-            const publicId = imageToDelete
-              .split("/")
-              .slice(-1)[0]
-              .split(".")[0];
-
-              console.log("public iffff" , publicId)
+            
+            // await cloudinary.uploader.destroy(image.public_id);
             
             //! deleting these images from cloudinary
-            await cloudinary.uploader.destroy(publicId);
+            await cloudinary.uploader.destroy(imageToDelete.public_id);
 
             //! deleting these images from database
             product.images = product.images.filter(
-              (img) => img !== imageToDelete
+              img => img.public_id !== imageToDelete.public_id
             );
           }
         }
         // console.log("aaaaaaaaaaaa",JSON.parse(req.files.images));
         
 
-        if(req.files.images!=undefined){
+        if(req.files?.images!=undefined){
           console.log("bbbbbbbbbbbb")
           let newImgArr = req.files.images;
           
@@ -153,10 +159,10 @@ export const productController = {
               );
 
               //! pushing each newimage link to 
-              product.images.push(uploaded.secure_url);
+              product.images.push({url:uploaded.secure_url, public_id : uploaded.public_id});
 
               console.log("newimg" , j ," to delete path -> ",newImgArr[j].path)
-              fs.promises.unlink(newImgArr[j].path);
+              await fs.promises.unlink(newImgArr[j].path);
           }
 
           
@@ -174,7 +180,60 @@ export const productController = {
 
         return next(new HttpError(e.message, 500));
       }
-    
+  },
+
+
+
+
+  deleteProduct : async (req,res,next)=>{
+
+    try{
+      let sellerId = req.userId;
+      let productId = req.params.id;
+
+      let product = await Product.findOne({
+          _id : productId,
+          sellerId 
+      })
+
+      if (!product) {
+        return next(
+          new HttpError("Product not found or unauthorized", 404)
+        );
+      }
+
+      let imgs = product.images;
+      
+      for(let i=0;i<imgs.length;i++){
+
+        let imageToDelete = imgs[i];
+      
+
+        await cloudinary.uploader.destroy(imageToDelete.public_id);
+
+      }
+
+      let j = await Product.deleteOne({
+        _id : productId,
+        sellerId 
+      })
+
+      console.log("objectxxxxxxxxxxx",j)
+
+      if(j.deletedCount !== 0){
+        res.status(200).json({
+          "message":"product deleted"
+        })
+      }else{
+        return next(
+          new HttpError("Failed to delete product", 400)
+        );
+      }
+    }
+    catch(e){
+
+      return next(new HttpError(e.message,400))
+    }
 
   }
 
