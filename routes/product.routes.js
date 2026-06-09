@@ -16,7 +16,7 @@ productRouter.get("/:id",productController.getProduct);    //** done */
 
 //! "" SELLER ""
 
-// add product
+//  add product
 productRouter.post("/", authMiddleware,upload.fields([     //** done */
     {name :'images' ,maxCount:5}
 ]), productController.createProduct);
@@ -27,9 +27,11 @@ productRouter.get("/seller/my-products", authMiddleware, productController.getMy
 
 
 // update the product
-productRouter.patch("/:id", authMiddleware, productController.updateProduct);
+productRouter.patch("/:id", authMiddleware,upload.fields([     
+    {name :'images' ,maxCount:5}
+]), productController.updateProduct);
 
-// // delet the product
+// // delete the product
 // productRouter.delete("/:id", authMiddleware, productController.deleteProduct);
 
 
