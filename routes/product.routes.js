@@ -2,45 +2,40 @@ import express from "express";
 export  const  productRouter = express.Router();
 
 import {productController} from "../controllers/product.controller.js"
-import { authMiddleware } from "../middlewares/AuthMiddleware.js";
+import {  sellerAuthMiddleware } from "../middlewares/AuthMiddleware.js";
 import { upload } from "../middlewares/MulterMiddleware.js";
 
 
 //! "" all public ""
+
+//** done */
 // show all products
-productRouter.get("/",productController.getAllProducts);   //** done */
+productRouter.get("/",productController.getAllProducts); 
+
+//** done */
 // get specific product , with product id
-productRouter.get("/:id",productController.getProduct);    //** done */
+productRouter.get("/:id",productController.getProduct);    
 
 
 
 //! "" SELLER ""
 
+//** done */
 //  add product
-productRouter.post("/", authMiddleware,upload.fields([     //** done */
+productRouter.post("/", sellerAuthMiddleware,upload.fields([     
     {name :'images' ,maxCount:5}
 ]), productController.createProduct);
 
-
+//** done */
 // get my all products
-productRouter.get("/seller/my-products", authMiddleware, productController.getMyProducts);  //** done */
+productRouter.get("/seller/my-products", sellerAuthMiddleware, productController.getMyProducts);  
 
-
+//** done */
 // update the product
-productRouter.patch("/:id", authMiddleware,upload.fields([        //** done */
+productRouter.patch("/:id", sellerAuthMiddleware,upload.fields([        
     {name :'images' ,maxCount:5}
 ]), productController.updateProduct);
 
+//** done */
 // delete the product
-productRouter.delete("/:id", authMiddleware, productController.deleteProduct);
-
-
-
-// // get reviews by all the people , including mine
-// productRouter.get("/reviews/:id",productController.getAllReviews);
-
-// // post my review , if not already present
-// productRouter.post("/reviews/:id",productController.addReview);
-
-// // edit my review
-// productRouter.patch("/reviews/:id",productController.editReview);
+productRouter.delete("/:id", sellerAuthMiddleware, productController.deleteProduct);

@@ -5,7 +5,6 @@ import fs from "node:fs"
 
 
 export const productController = {
-
   getAllProducts : async ( req , res,next)=>{
     try{
       let allprods = await Product.find();
@@ -24,7 +23,6 @@ export const productController = {
   },
 
   getProduct : async (req,res,next)=>{
-    
     try{
       const id = req.params.id;
       const product = await Product.findOne({ _id : id});
@@ -33,7 +31,6 @@ export const productController = {
     catch(e){
       return next(new HttpError(e.message,400))
     }
-
   },
 
   createProduct : async (req,res,next)=>{
@@ -78,33 +75,27 @@ export const productController = {
         console.log("errrrr",e)
         return next(new HttpError("cloudinary fails",500))
       }
-    
   },
 
 
   getMyProducts : async (req,res,next)=>{
-
     try{
       const sellerId = req.userId;
       const myProducts = await Product.find({sellerId : sellerId});
       res.status(200).json({allMyProducts:myProducts})
     }
     catch(e){
-
       return next(new HttpError(e.message,400))
     }
-
   },
 
   updateProduct : async (req,res,next)=>{
 
     try{
-    
         let productId = req.params.id;
         console.log("ssss",req.body)
         let {title , description ,price , deleteArr} = req.body;
 
-        
         //! send cloud link of images in delteArr to delete
         if (deleteArr) {
             deleteArr =
@@ -114,12 +105,11 @@ export const productController = {
           }
 
         let product = await Product.findOne({_id:productId,sellerId:req.userId});
-
-
+        
         if (!product) {
           return next(new HttpError("Product not found", 404));
         }
-
+        
         if (title) product.title = title;
         if (description) product.description = description;
         if (price) product.price = price;
@@ -146,38 +136,38 @@ export const productController = {
         if(req.files?.images!=undefined){
           console.log("bbbbbbbbbbbb")
           let newImgArr = req.files.images;
+
+          //! if one file is sent , it doesnt come as arr , so am adding direct file to array
+          if (!Array.isArray(newImgArr)) {
+            newImgArr = [newImgArr];
+          }
           
           for(let j=0;j<newImgArr.length ;j++){
           console.log("cccccccccccc")
+            //! uploading each new pic to cloudinary
+            const uploaded = await cloudinary.uploader.upload(
+              newImgArr[j].path,
+              {
+                folder: title,
+              }
+            );
 
-              //! uploading each new pic to cloudinary
-              const uploaded = await cloudinary.uploader.upload(
-                newImgArr[j].path,
-                {
-                  folder: title,
-                }
-              );
+            //! pushing each newimage link to database
+            product.images.push({url:uploaded.secure_url, public_id : uploaded.public_id});
 
-              //! pushing each newimage link to 
-              product.images.push({url:uploaded.secure_url, public_id : uploaded.public_id});
-
-              console.log("newimg" , j ," to delete path -> ",newImgArr[j].path)
-              await fs.promises.unlink(newImgArr[j].path);
+            console.log("newimg" , j ," to delete path -> ",newImgArr[j].path)
+            await fs.promises.unlink(newImgArr[j].path);
           }
-
-          
-    
         }
 
         await product.save();
 
-          res.status(200).json({
-            message: "Product updated",
-            product,
-          });
+        res.status(200).json({
+          message: "Product updated",
+          product,
+        });
 
       }catch(e){
-
         return next(new HttpError(e.message, 500));
       }
   },
@@ -192,8 +182,8 @@ export const productController = {
       let productId = req.params.id;
 
       let product = await Product.findOne({
-          _id : productId,
-          sellerId 
+        _id : productId,
+        sellerId 
       })
 
       if (!product) {
@@ -205,21 +195,15 @@ export const productController = {
       let imgs = product.images;
       
       for(let i=0;i<imgs.length;i++){
-
         let imageToDelete = imgs[i];
-      
-
         await cloudinary.uploader.destroy(imageToDelete.public_id);
-
       }
 
       let j = await Product.deleteOne({
         _id : productId,
         sellerId 
       })
-
-      console.log("objectxxxxxxxxxxx",j)
-
+      
       if(j.deletedCount !== 0){
         res.status(200).json({
           "message":"product deleted"
@@ -231,11 +215,7 @@ export const productController = {
       }
     }
     catch(e){
-
       return next(new HttpError(e.message,400))
     }
-
   }
-
-
 }
