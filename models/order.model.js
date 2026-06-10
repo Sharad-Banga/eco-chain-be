@@ -6,9 +6,15 @@ const OrderSchema = new Schema({
     ref : "User",
     required : true
   },
+  sellerId : {
+    type : mongoose.Schema.Types.ObjectId,
+    ref : "User",
+    required : true
+  },
 
-  products : {
-    type : [{
+  product : {
+    type : {
+      title: String,
       productId : {
         type : mongoose.Schema.Types.ObjectId,
         ref : "Product",
@@ -23,13 +29,11 @@ const OrderSchema = new Schema({
         type : Number,
         required : true
       },
-      sellerId : {
-        type : mongoose.Schema.Types.ObjectId,
-        ref : "User",
-        required : true
+      
+      image : {
+        type : String
       },
-    }],
-    default : []
+    },
   },
 
   totalAmount : {
@@ -39,19 +43,23 @@ const OrderSchema = new Schema({
 
   status : {
     type:String , 
-    enum : ["pending", "shipped", "delivered"],
+    enum : [ "pending",
+    "confirmed",
+    "shipped",
+    "delivered",
+    "cancelled"],
     default : "pending"
   },
 
   address : {
     type : {
-      fullName : String , 
-      phone : String , 
-      street : String,
-      city : String , 
-      state : String ,
-      pincode : String , 
-      country : String
+      fullName : { type:String, required:true } , 
+      phone : { type:String, required:true } , 
+      street : { type:String, required:true },
+      city : { type:String, required:true } , 
+      state : { type:String, required:true } ,
+      pincode : { type:String, required:true } , 
+      country : { type:String, required:true }
     },
     required:true
   },

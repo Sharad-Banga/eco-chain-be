@@ -5,6 +5,7 @@ import fs from "node:fs"
 
 
 export const productController = {
+
   getAllProducts : async ( req , res,next)=>{
     try{
       let allprods = await Product.find();
@@ -37,7 +38,7 @@ export const productController = {
     try
     {
         let imgArr = req.files.images;
-        let {title , description , price }= req.body;
+        let {title , description , price  , stock }= req.body;
         let  sellerId = req.userId;
         let uploadResult = null;
         let uploadArr = [];
@@ -64,6 +65,7 @@ export const productController = {
           title,
           description,
           price,
+          stock,
           images :uploadArr,
           sellerId : req.userId
         })
@@ -94,7 +96,7 @@ export const productController = {
     try{
         let productId = req.params.id;
         console.log("ssss",req.body)
-        let {title , description ,price , deleteArr} = req.body;
+        let {title , description ,price , deleteArr , stock} = req.body;
 
         //! send cloud link of images in delteArr to delete
         if (deleteArr) {
@@ -113,6 +115,7 @@ export const productController = {
         if (title) product.title = title;
         if (description) product.description = description;
         if (price) product.price = price;
+        if (stock) product.stock = stock;
         
         if(deleteArr?.length>0){
 
