@@ -11,6 +11,7 @@ export const authController = {
     const {name , email,password , role } = req.body;
     try{
 
+      
       const existingUser = await User.findOne({ email });
       if (existingUser) {
         return next(new HttpError("User already exists",409))
