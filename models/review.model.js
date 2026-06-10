@@ -1,6 +1,6 @@
 import mongoose, { Schema }  from "mongoose";
-import User from "./user.model";
-import Product from "./product.model";
+import User from "./user.model.js";
+import Product from "./product.model.js";
 
 const reviewSchema = new Schema({
 
