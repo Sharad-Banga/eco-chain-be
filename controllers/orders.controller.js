@@ -180,5 +180,58 @@ createOrder: async (req, res, next) => {
   //! USER CANCELLING THE ORDER
   cancleOrder : async(req ,res, next)=>{
 
+    try{
+
+      const orderId = req.params.orderId;
+      const userId = req.userId;
+
+      const order = await Order.findOne({
+        _id: orderId,
+        userId
+      });
+
+      if (!order) {
+        return next(
+          new HttpError("Order not found", 404)
+        );
+      }
+
+      if (
+        order.status === "delivered" ||
+        order.status === "cancelled" ||
+        order.status === "shipped" ||
+        order.status === "delivered"
+      ) {
+        return next(
+          new HttpError(
+            `Order is already ${order.status}`,
+            400
+          )
+        );
+      }
+
+      const product = await Product.findById(
+        order.product.productId
+      );
+
+      if (product) {
+        product.stock += order.product.quantity;
+        await product.save();
+      }
+
+      order.status = "cancelled";
+      await order.save();
+
+      return res.status(200).json({
+        message: "Order cancelled successfully",
+        order
+      });
+
+
+
+    }
+    catch(e){
+        return next(new HttpError(e.message, 400));
+    }
   }
 }

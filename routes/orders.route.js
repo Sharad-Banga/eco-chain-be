@@ -4,11 +4,15 @@ import { sellerAuthMiddleware, userAuthMiddleware } from "../middlewares/AuthMid
 export  const  orderRouter = express.Router();
 
 
-// place Order
+//! place Order
 orderRouter.post("/orders",userAuthMiddleware, orderController.createOrder);
 
-// my (buyers) all orders
+//! my (buyers) all orders
 orderRouter.post("/orders/my",userAuthMiddleware, orderController.myOrders);
 
-// SELLER changing the status
+//! SELLER changing the status
 orderRouter.patch("/orders/status/:id", sellerAuthMiddleware,orderController.changeStatus);
+
+
+//! CANCLE ORDER
+orderRouter.patch("/orders/cancel/:orderId" , userAuthMiddleware , orderController.cancleOrder)
